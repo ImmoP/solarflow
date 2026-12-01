@@ -116,6 +116,13 @@ test('validated payload carries only validated values', () => {
   assert.equal(out.erp.components[0].location, null);
 });
 
+test('an extraction failure is an issue, never a pass', () => {
+  const out = runValidator({ ...ok(), extractionError: 'Model output does not fit required format' });
+  assert.equal(out.valid, false);
+  assert.equal(out.erp, null);
+  assert.ok(out.issues.some((i) => i.field === 'extraction'));
+});
+
 test('every fixture marked submitted is expected to need no review', () => {
   const dir = 'test-data';
   const fixtures = readdirSync(dir).filter((f) => f.endsWith('.json'));
