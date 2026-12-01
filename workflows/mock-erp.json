@@ -1,0 +1,176 @@
+{
+  "id": "solarflow-erp",
+  "name": "SolarFlow — mock ERP (illustrative)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "erp/projects",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b1000001-0000-4000-8000-000000000000",
+      "name": "ERP intake",
+      "webhookId": "b1000001-0000-4000-8000-000000000000"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Illustrative contract check. Not a real ERP.\nconst p = $json.body ?? {};\nconst errors = [];\nconst isText = (v) => typeof v === \"string\" && v.trim() !== \"\";\nif (!isText(p.externalRef)) errors.push(\"externalRef is required\");\nif (!isText(p.siteId)) errors.push(\"siteId is required\");\nif (!/^\\d{4}-\\d{2}-\\d{2}$/.test(p.reportDate)) errors.push(\"reportDate must be YYYY-MM-DD\");\nfor (const k of [\"lineItems\", \"components\", \"blockers\", \"followUpActions\"]) {\n  if (!Array.isArray(p[k])) errors.push(k + \" must be an array\");\n}\n(p.lineItems || []).forEach((li, i) => {\n  if (![\"completed\", \"outstanding\"].includes(li.kind)) errors.push(\"lineItems[\" + i + \"].kind invalid\");\n  if (!isText(li.description)) errors.push(\"lineItems[\" + i + \"].description required\");\n});\nreturn [{ json: { ok: errors.length === 0, errors, payload: p } }];",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "b1000002-0000-4000-8000-000000000000",
+      "name": "Check contract"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        440,
+        0
+      ],
+      "id": "b1000003-0000-4000-8000-000000000000",
+      "name": "Contract ok?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $json.payload;\nconst erpId = \"ERP-\" + p.siteId + \"-\" + Date.now().toString(36).toUpperCase();\nreturn [{ json: { erpId, receivedAt: new Date().toISOString(), siteId: p.siteId, externalRef: p.externalRef } }];",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -100
+      ],
+      "id": "b1000004-0000-4000-8000-000000000000",
+      "name": "Issue receipt"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        -100
+      ],
+      "id": "b1000005-0000-4000-8000-000000000000",
+      "name": "Created"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: \"invalid_payload\", details: $json.errors } }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        660,
+        100
+      ],
+      "id": "b1000006-0000-4000-8000-000000000000",
+      "name": "Unprocessable"
+    }
+  ],
+  "connections": {
+    "ERP intake": {
+      "main": [
+        [
+          {
+            "node": "Check contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check contract": {
+      "main": [
+        [
+          {
+            "node": "Contract ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contract ok?": {
+      "main": [
+        [
+          {
+            "node": "Issue receipt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unprocessable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue receipt": {
+      "main": [
+        [
+          {
+            "node": "Created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "tags": []
+}

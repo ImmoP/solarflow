@@ -1,0 +1,12 @@
+{
+  "name": "solarflow",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/validate.test.mjs",
+    "build": "node scripts/build-workflows.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "setup": "docker compose up -d && node scripts/import.mjs"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Ambiguous component counts",
+  "expect": "needs_review",
+  "report": "Site SOL-2026-007, 2026-11-27. We installed some panels on the west side and a few microinverters. Maybe 20 panels, not sure exactly, the delivery had a shortage. Rest of the racking is mounted."
+}

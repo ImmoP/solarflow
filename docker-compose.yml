@@ -1,0 +1,39 @@
+# SolarFlow — local demo stack.
+# Everything is bound to 127.0.0.1: this is a portfolio demo, not a deployment.
+services:
+  n8n:
+    image: n8nio/n8n:2.49.9
+    container_name: solarflow-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    extra_hosts:
+      # Lets the container reach an LLM running on the host (e.g. Ollama).
+      - "host.docker.internal:host-gateway"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      # http on localhost, so the login cookie must not require TLS.
+      - N8N_SECURE_COOKIE=false
+      - GENERIC_TIMEZONE=Europe/Berlin
+      - TZ=Europe/Berlin
+      # Windows bind mounts cannot carry POSIX modes; this is a demo instance.
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=false
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+      # Read-only: only used by `n8n import:*` commands.
+      - ./workflows:/workflows:ro
+      - ./credentials:/credentials:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5678/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  n8n_data:
