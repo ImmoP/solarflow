@@ -2,5 +2,8 @@
   "name": "Impossible date, reviewer rejects",
   "expect": "rejected",
   "report": "Site SOL-2026-021, 2031-04-12. Mounted 10 panels and commissioned the inverter. Everything is complete and tested.",
-  "review": { "decision": "reject", "reviewer_note": "Date is clearly wrong and cannot be confirmed." }
+  "review": {
+    "decision": "Ablehnen",
+    "reviewer_note": "Date is clearly wrong and cannot be confirmed."
+  }
 }

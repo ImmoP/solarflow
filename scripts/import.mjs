@@ -29,6 +29,6 @@ for (const line of run(['n8n', 'list:workflow']).split('\n')) {
   const conflict = out.includes('conflict');
   console.log(`${conflict ? 'CONFLICT' : 'published'} ${name} (${id})`);
   if (conflict) {
-    console.log('  a stale copy of this workflow is still published; run `npm run reset`');
+    console.log('  a stale copy of this workflow is still published; run `docker compose down -v && npm run setup`');
   }
 }

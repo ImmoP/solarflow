@@ -56,6 +56,15 @@ guess — see the validation boundary in `README.md`.
 
 `erpId` is minted per call from the site ID and a timestamp; it is not persisted.
 
+### MVP limitations
+
+- **No idempotency.** The submission is a plain POST with no idempotency key
+  and no retry safety; a timeout after acceptance can duplicate the project.
+- **No persistence.** The mock keeps no state; the `erpId` is minted per call
+  and cannot be read back.
+- **Not a real integration.** This endpoint is a mock, not PDS or any real ERP
+  API; the contract above is illustrative.
+
 ### What the real integration would add
 
 Retries with idempotency keys, auth, persistence, and a real schema registry.

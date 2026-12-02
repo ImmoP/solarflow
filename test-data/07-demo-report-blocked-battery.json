@@ -1,0 +1,25 @@
+{
+  "name": "Demo report: battery not delivered (original German report)",
+  "expect": "submitted",
+  "expectFacts": {
+    "siteId": "SOL-2026-118",
+    "reportDate": "2026-12-01",
+    "components": [
+      {
+        "type": "panel",
+        "quantity": 24
+      },
+      {
+        "type": "inverter",
+        "quantity": 1
+      }
+    ],
+    "blockersContain": [
+      "[Bb]atter"
+    ],
+    "followUpContain": [
+      "[Bb]atter"
+    ]
+  },
+  "report": "Projekt SOL-2026-118 vom 01.12.2026. Heute wurden 24 Solarmodule auf dem Sueddach und ein Wechselrichter im Technikraum installiert. Der Batteriespeicher fehlt noch. Ein weiterer Montagetermin ist erforderlich."
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Demo report: corrected after human review (German)",
+  "expect": "submitted_or_review",
+  "expectFacts": {
+    "siteId": "SOL-2026-118",
+    "reportDate": "2026-12-01",
+    "components": [
+      {
+        "type": "panel",
+        "quantity": 24
+      },
+      {
+        "type": "inverter",
+        "quantity": 1
+      }
+    ],
+    "blockersContain": [
+      "[Bb]atter"
+    ],
+    "followUpContain": [
+      "[Bb]atter"
+    ],
+    "dueDates": [
+      "2026-12-04"
+    ]
+  },
+  "report": "Projekt SOL-2026-118 vom 01.12.2026. Heute wurden 24 monokristalline Solarmodule mit jeweils 440 Wp auf dem oberen Bereich des Sueddachs installiert. Ein Wechselrichter wurde im Technikraum montiert und vollstaendig angeschlossen. Der Batteriespeicher wurde noch nicht geliefert. Die Installation ist fuer den 04.12.2026 vorgesehen. Die Disposition uebernimmt die Terminplanung. Weitere offene Arbeiten oder Unklarheiten bestehen nicht."
+}

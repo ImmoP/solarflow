@@ -3,7 +3,7 @@
   "expect": "needs_review_then_submitted",
   "report": "Report date 2026-11-29. Crew finished the roof mounting of 8 panels today. Inverter still needs to be hung and wired. Nothing blocking us right now.",
   "review": {
-    "decision": "approve",
+    "decision": "Freigeben",
     "corrected_report": "Site SOL-2026-011, report for 2026-11-29. Crew finished the roof mounting of 8 panels today. Inverter still needs to be hung and wired. Nothing blocking us right now."
   }
 }
