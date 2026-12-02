@@ -34,6 +34,11 @@ Two workflows are importable: `workflows/site-report-to-erp.json` is the main
 pipeline, and `workflows/mock-erp.json` implements the illustrative ERP
 contract.
 
+![The main workflow in the n8n editor](docs/screenshots/workflow-overview.png)
+
+*The main pipeline in the n8n editor: webhook, extraction, deterministic
+validation, and the review branch.*
+
 `workflows/validate.js` is the single source of truth for validation.
 `npm run build` embeds it into the workflow JSON, and the tests read it back out
 of that JSON, so the tested code and the shipped code cannot drift. Editing
@@ -112,9 +117,19 @@ Markdown or HTML interpretation. The outcome page is served as
 `text/html; charset=utf-8`, with every report- and model-derived value escaped
 the same way.
 
+![The German review form with a failed validation](docs/screenshots/human-review.png)
+
+*The review form: the missing site ID is listed, and the original report is
+shown as plain text. Nothing reached the ERP yet.*
+
 ### `POST /webhook/erp/projects` (mock)
 
 See [`docs/erp-api.md`](docs/erp-api.md).
+
+![ERP receipt on the outcome page](docs/screenshots/erp-success.png)
+
+*After an automatic submission, the outcome page shows the mock ERP's reference
+and what was booked.*
 
 ## LLM configuration
 
@@ -235,6 +250,7 @@ scripts/set-llm.mjs         point at another OpenAI-compatible endpoint
 scripts/smoke.mjs           end-to-end tests against the running stack
 tests/validate.test.mjs     offline validator tests
 docs/erp-api.md             illustrative contract
+docs/screenshots/           README screenshots
 ```
 
 ## Implementation notes
@@ -260,3 +276,7 @@ These were verified against a live n8n 2.49.9 instance during development:
   Extractor because a small local model intermittently emits unparseable JSON.
   Retries make it reliable, and a persistent failure becomes a review case
   instead of a 500.
+
+## License
+
+MIT, copyright 2026 Immo Primus. See [`LICENSE`](LICENSE).
