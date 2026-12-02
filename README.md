@@ -73,7 +73,7 @@ Open <http://localhost:5678> and create the owner account when prompted. The
 workflows are already published and the webhook URLs below are live.
 
 `n8n import:workflow` alone leaves workflows unpublished, with no webhook
-registered. `scripts/import.mjs` publishes them.
+registered. After the import, `scripts/import.mjs` publishes them itself.
 
 Send a report:
 
@@ -146,7 +146,9 @@ on the Chat model node.
 installed-component cross-check, the model-config sync, the prompt rules, the
 single-issue extraction failure, the German form and outcome page, and the
 fixture expectations. `node scripts/smoke.mjs` runs the full pipeline and the
-review round-trip against Docker and the model, over all fixtures.
+review round-trip over all fixtures. It needs Docker with the stack running,
+the model, `curl` on the host, and up to 300 s per request
+(`SMOKE_TIMEOUT_S`).
 
 `npm test` extracts the validator's JavaScript from the shipped workflow JSON.
 The smoke run asserts the facts the model extracted (site ID, report date,
