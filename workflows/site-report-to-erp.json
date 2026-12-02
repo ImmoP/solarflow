@@ -383,7 +383,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Needs review. The 202 goes out once; the final outcome appears on the form.\n// The form renders HTML (newlines included), so escape every value that\n// comes from the report or the model.\nconst esc = (s) => String(s ?? \"\").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\")\n  .replace(/>/g, \"&gt;\").replace(/\"/g, \"&quot;\");\nconst issueList = $json.issues.map((i) => \"<li>\" + esc(i.de || i.message) + \"</li>\").join(\"\");\nconst report = $(\"Extraction input\").first().json.report;\nreturn [{ json: {\n  reviewUrl: $execution.resumeFormUrl,\n  issues: $json.issues,\n  extracted: $json.extracted,\n  report,\n  failure: $json.failure ?? null,\n  formDescription: [\n    \"<p><strong>Dieser Bericht wurde nicht automatisch verarbeitet.</strong></p>\",\n    \"<p>Gefundene Punkte:</p><ul>\" + issueList + \"</ul>\",\n    \"<p>Freigeben nur, wenn der Bericht die fehlenden Angaben wirklich enthält.\",\n    \"Fehlende oder falsche Angaben unter „Korrigierter Bericht“ ergänzen — sie werden\",\n    \"erneut ausgewertet und geprüft, bevor etwas ins ERP gelangt.</p>\",\n    \"<p>Ursprünglicher Bericht:</p><pre>\" + esc(report) + \"</pre>\",\n  ].join(\"\\n\"),\n} }];",
+        "jsCode": "// Needs review. The 202 goes out once; the final outcome appears on the form.\n// The form renders HTML (newlines included), so escape every value that\n// comes from the report or the model.\nconst esc = (s) => String(s ?? \"\").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\")\n  .replace(/>/g, \"&gt;\").replace(/\"/g, \"&quot;\");\nconst issueList = $json.issues.map((i) => \"<li>\" + esc(i.de || i.message) + \"</li>\").join(\"\");\nconst report = $(\"Extraction input\").first().json.report;\n// The report is plain text, so its newlines become <br> after escaping;\n// n8n sanitizes this HTML and drops every style attribute.\nconst reportHtml = esc(report).replace(/\\n/g, \"<br>\");\nreturn [{ json: {\n  reviewUrl: $execution.resumeFormUrl,\n  issues: $json.issues,\n  extracted: $json.extracted,\n  report,\n  failure: $json.failure ?? null,\n  formHtml: [\n    \"<p><strong>Dieser Bericht wurde nicht automatisch verarbeitet.</strong></p>\",\n    \"<p>Gefundene Punkte:</p><ul>\" + issueList + \"</ul>\",\n    \"<p>Freigeben nur, wenn der Bericht die fehlenden Angaben wirklich enthält.\",\n    \"Fehlende oder falsche Angaben unter „Korrigierter Bericht“ ergänzen — sie werden\",\n    \"erneut ausgewertet und geprüft, bevor etwas ins ERP gelangt.</p>\",\n    \"<p>Ursprünglicher Bericht:</p><p>\" + reportHtml + \"</p>\",\n  ].join(\"\\n\"),\n} }];",
         "options": {}
       },
       "type": "n8n-nodes-base.code",
@@ -416,7 +416,6 @@
       "parameters": {
         "resume": "form",
         "formTitle": "SolarFlow — Bericht prüfen",
-        "formDescription": "={{ $json.formDescription }}",
         "formFields": {
           "values": [
             {
@@ -444,6 +443,10 @@
               "fieldLabel": "Prüfernotiz",
               "fieldType": "text",
               "requiredField": false
+            },
+            {
+              "fieldType": "html",
+              "html": "{{ $json.formHtml }}"
             }
           ]
         },

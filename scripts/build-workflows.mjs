@@ -116,9 +116,22 @@ const SYSTEM_PROMPT = [
 // field and failed parsing. This is the model the successful runs used.
 const CHAT_MODEL = 'qwen3:4b-instruct-2507-q4_K_M';
 
-// Built in the Code node: form descriptions are rendered as plain text, so
-// expressions in them are never evaluated.
-const FORM_DESCRIPTION = '={{ $json.formDescription }}';
+// The review context is a Custom HTML field, not the form description: n8n
+// sanitizes the description and drops `style` attributes and, on a Wait node,
+// never delivers `options.customCss`. An HTML field is the one channel n8n
+// styles itself (left-aligned, indented list items), which is what keeps a
+// long report inside the card and its bullets lined up. Last, so the three
+// answer fields keep their field-0..2 positions on submit. No leading "=":
+// the renderer substitutes the {{...}} itself and would leave the "=" behind.
+function reviewFields() {
+  return {
+    values: [
+      ...REVIEW_FIELDS.values,
+      { fieldType: 'html', html: '{{ $json.formHtml }}' },
+    ],
+  };
+}
+
 
 // Reviewed by German-speaking employees; fieldLabel is also the key in the
 // resumed execution item.
@@ -314,19 +327,22 @@ const nodes = [
     '  .replace(/>/g, "&gt;").replace(/"/g, "&quot;");',
     'const issueList = $json.issues.map((i) => "<li>" + esc(i.de || i.message) + "</li>").join("");',
     'const report = $("Extraction input").first().json.report;',
+    '// The report is plain text, so its newlines become <br> after escaping;',
+    '// n8n sanitizes this HTML and drops every style attribute.',
+    'const reportHtml = esc(report).replace(/\\n/g, "<br>");',
     'return [{ json: {',
     '  reviewUrl: $execution.resumeFormUrl,',
     '  issues: $json.issues,',
     '  extracted: $json.extracted,',
     '  report,',
     '  failure: $json.failure ?? null,',
-    '  formDescription: [',
+    '  formHtml: [',
     '    "<p><strong>Dieser Bericht wurde nicht automatisch verarbeitet.</strong></p>",',
     '    "<p>Gefundene Punkte:</p><ul>" + issueList + "</ul>",',
     '    "<p>Freigeben nur, wenn der Bericht die fehlenden Angaben wirklich enthält.",',
     '    "Fehlende oder falsche Angaben unter „Korrigierter Bericht“ ergänzen — sie werden",',
     '    "erneut ausgewertet und geprüft, bevor etwas ins ERP gelangt.</p>",',
-    '    "<p>Ursprünglicher Bericht:</p><pre>" + esc(report) + "</pre>",',
+    '    "<p>Ursprünglicher Bericht:</p><p>" + reportHtml + "</p>",',
     '  ].join("\\n"),',
     '} }];',
   ].join('\n')),
@@ -346,8 +362,7 @@ const nodes = [
     parameters: {
       resume: 'form',
       formTitle: 'SolarFlow — Bericht prüfen',
-      formDescription: FORM_DESCRIPTION,
-      formFields: REVIEW_FIELDS,
+      formFields: reviewFields(),
       responseMode: 'responseNode',
     },
     type: 'n8n-nodes-base.wait',

@@ -247,10 +247,13 @@ These were verified against a live n8n 2.49.9 instance during development:
   to the form POST) without a double-response error.
 - Form submissions arrive as `{ Entscheidung, "Korrigierter Bericht",
   "Prüfernotiz" }`, keyed by `fieldLabel`.
-- The review form's description and the outcome page are rendered as HTML with
-  newlines preserved, and expressions are not evaluated. The markup is built in
-  the Code node before the Wait and Respond nodes, with every report- and
-  model-derived value escaped first.
+- The review form's context and the outcome page are rendered as HTML, with
+  every report- and model-derived value escaped first. The context is a Custom
+  HTML form field, not the description: n8n sanitizes the description and drops
+  `style` attributes and never delivers `options.customCss` on a Wait node,
+  while an HTML field is styled by n8n itself (left-aligned, indented list
+  items). The report is escaped text with newlines turned into `<br>`, so it
+  wraps inside the card instead of overflowing it.
 - `Installed Components` validation checks `type`, not `description`; the
   schema field differs per list.
 - `onError: continueRegularOutput` and `retryOnFail` are set on the Information

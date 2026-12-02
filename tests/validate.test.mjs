@@ -226,13 +226,16 @@ test('prompt separates material ambiguities from optional detail', () => {
 
 test('review form is German and keeps the review boundary', () => {
   const form = wfNode('Review form').parameters;
-  const labels = form.formFields.values.map((f) => f.fieldLabel);
+  const labels = form.formFields.values.filter((f) => f.fieldType !== 'html').map((f) => f.fieldLabel);
   assert.deepEqual(labels, ['Entscheidung', 'Korrigierter Bericht', 'Prüfernotiz']);
   assert.deepEqual(
     form.formFields.values[0].fieldOptions.values.map((v) => v.option),
     ['Freigeben', 'Ablehnen'],
   );
   assert.equal(form.formFields.values[0].requiredField, true);
+  // The answer fields must come first: the form posts them positionally.
+  const html = form.formFields.values.findIndex((f) => f.fieldType === 'html');
+  assert.equal(html, 3, 'context block follows the three answer fields');
   // The decision gate must read the German key, not a stale English one.
   assert.match(wfNode("Approved?").parameters.conditions.conditions[0].leftValue, /Entscheidung/);
   assert.match(wfNode("Apply correction").parameters.jsCode, /Korrigierter Bericht/);
@@ -247,7 +250,7 @@ const runCode = (name, json, refs = {}) =>
   )[0].json;
 
 test('review form shows the report as escaped plain text', () => {
-  const report = 'Mounted 5 panels<br><script>alert(1)</script> & done. Model: <b>x</b>';
+  const report = 'Mounted 5 panels<br><script>alert(1)</script> & done.<br>Model: <b>x</b>';
   const out = runCode('Prepare review', {
     reviewUrl: 'http://x',
     failure: 'data',
@@ -256,12 +259,16 @@ test('review form shows the report as escaped plain text', () => {
   }, { 'Extraction input': { report } });
 
   assert.equal(out.report, report, 'the raw report must stay available unchanged');
-  assert.ok(out.formDescription.includes('Standortnummer fehlt.'), 'German issue text expected');
-  assert.ok(!out.formDescription.includes('<script>'), 'script tag must not survive');
-  assert.ok(!out.formDescription.includes('<br>'), 'raw markup must not survive');
-  assert.ok(out.formDescription.includes('&lt;script&gt;'));
-  assert.ok(out.formDescription.includes('<pre>'), 'report goes into a pre block');
+  assert.ok(out.formHtml.includes('Standortnummer fehlt.'), 'German issue text expected');
+  assert.ok(!out.formHtml.includes('<script>'), 'script tag must not survive');
+  assert.ok(!out.formHtml.includes('<b>'), 'raw markup must not survive');
+  assert.ok(out.formHtml.includes('&lt;script&gt;'));
+  // Text, not a pre block: a pre block cannot wrap inside the form card.
+  assert.ok(!out.formHtml.includes('<pre'), 'the report must not be a pre block');
+  assert.ok(out.formHtml.includes('&amp; done.&lt;br&gt;Model: &lt;b&gt;x&lt;/b&gt;'));
+  assert.ok(out.formHtml.includes('<ul><li>'), 'issues render as a list');
 });
+
 
 test('outcome page is German, escaped, and separates technical failures', () => {
   const extraction = runCode('Outcome page', {
