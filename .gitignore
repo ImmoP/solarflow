@@ -1,6 +1,7 @@
 node_modules/
 .env
 *.log
-# Real credentials must never be committed. Only the placeholder file for a
-# local, unauthenticated LLM endpoint is tracked.
+# Only the placeholder credential for the local, unauthenticated LLM endpoint
+# is tracked. Real keys and the temporary file written by set-llm.mjs stay out.
+credentials/*
 !credentials/local-llm.credential.json

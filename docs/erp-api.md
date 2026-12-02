@@ -1,11 +1,11 @@
 # Mock ERP API contract
 
-> **Illustrative only.** This contract exists to demonstrate where structured
-> project data would go. It is **not** the PDS or any real ERP API. Field names,
-> status codes and the receipt shape are invented for this project.
+This contract is illustrative. It shows where structured project data would go.
+It is not the PDS or any real ERP API; the field names, status codes and receipt
+shape are invented for this project.
 
-Implemented by `workflows/mock-erp.json` as a native n8n webhook, so the demo
-has no extra service to run. It keeps no state and calls nothing.
+`workflows/mock-erp.json` implements the contract as a native n8n webhook, so
+the demo needs no extra service. The webhook keeps no state and calls nothing.
 
 ## `POST /webhook/erp/projects`
 
@@ -44,29 +44,24 @@ has no extra service to run. It keeps no state and calls nothing.
 | `blockers` | string[] | Required, may be empty. |
 | `followUpActions` | array | Required. `action` non-empty; `owner`, `dueDate` nullable. |
 
-Nullable fields mean "not stated in the report". They are never filled with a
-guess — see the validation boundary in `README.md`.
+A nullable field means the report did not state the value. The pipeline never
+fills it with a guess; see the validation boundary in `README.md`.
 
 ### Responses
 
-| Status | Body | When |
-|---|---|---|
-| `201` | `{ "erpId": "ERP-SOL-2026-004-K3F9Q", "receivedAt": "...", "siteId": "...", "externalRef": "..." }` | Contract satisfied |
-| `422` | `{ "error": "invalid_payload", "details": ["siteId is required"] }` | Contract violated |
+A valid payload returns `201` with
+`{ "erpId": "ERP-SOL-2026-004-K3F9Q", "receivedAt": "...", "siteId": "...", "externalRef": "..." }`.
+A payload that violates the contract returns `422` with
+`{ "error": "invalid_payload", "details": ["siteId is required"] }`.
+`erpId` is minted per call from the site ID and a timestamp; it is not
+persisted.
 
-`erpId` is minted per call from the site ID and a timestamp; it is not persisted.
+### Limitations
 
-### MVP limitations
+- No idempotency. The submission is a plain POST with no idempotency key and no
+  retry safety; a timeout after acceptance can duplicate the project.
+- No persistence. The mock keeps no state, and the `erpId` cannot be read back.
 
-- **No idempotency.** The submission is a plain POST with no idempotency key
-  and no retry safety; a timeout after acceptance can duplicate the project.
-- **No persistence.** The mock keeps no state; the `erpId` is minted per call
-  and cannot be read back.
-- **Not a real integration.** This endpoint is a mock, not PDS or any real ERP
-  API; the contract above is illustrative.
-
-### What the real integration would add
-
-Retries with idempotency keys, auth, persistence, and a real schema registry.
-Those are deliberately out of scope: the workflow only needs a documented
+A real PDS integration would add retries with idempotency keys, auth,
+persistence and a schema registry. The workflow only needs a documented
 boundary it can post to and get a receipt from.
